@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>하이텔 PC통신</title>
+
+
+<style>
+
+/* =================================================
+   기본
+================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+
+    margin: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: #00005a;
+
+    overflow: hidden;
+
+    font-family:
+        "Courier New",
+        "Noto Sans KR",
+        monospace;
+
+}
+
+
+/* =================================================
+   인트로 영상
+================================================= */
+
+#introScreen {
+
+    position: fixed;
+
+    left: 0;
+    top: 0;
+
+    width: 100vw;
+    height: 100vh;
+
+    background: #000;
+
+    z-index: 9999;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+}
+
+
+/* 영상 */
+
+#introVideo {
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    background: #000;
+
+}
+
+
+/* 영상 건너뛰기 */
+
+#skipIntro {
+
+    position: absolute;
+
+    right: 25px;
+    bottom: 25px;
+
+    padding: 8px 18px;
+
+    background: rgba(0,0,0,0.7);
+
+    border: 1px solid #777;
+
+    color: #fff;
+
+    font-family:
+        "Courier New",
+        monospace;
+
+    cursor: pointer;
+
+    opacity: 0.7;
+
+}
+
+
+#skipIntro:hover {
+
+    opacity: 1;
+
+    color: #00ff66;
+
+    border-color: #00ff66;
+
+}
+
+
+/* =================================================
+   하이텔 메인 터미널
+================================================= */
+
+#terminal {
+
+    width: 100vw;
+    height: 100vh;
+
+    background: #00005a;
+
+    color: #eeeeee;
+
+    padding: 10px 25px;
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+
+/* =================================================
+   상단
+================================================= */
+
+.header {
+
+    height: 55px;
+
+    border-bottom: 2px solid #15158c;
+
+    position: relative;
+
+}
+
+
+.logo {
+
+    position: absolute;
+
+    left: 0;
+    top: 5px;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+}
+
+
+.title {
+
+    position: absolute;
+
+    left: 50%;
+
+    transform:
+        translateX(-50%);
+
+    top: 5px;
+
+    font-size: 18px;
+
+}
+
+
+.service {
+
+    position: absolute;
+
+    right: 0;
+    top: 5px;
+
+    font-size: 18px;
+
+}
+
+
+/* =================================================
+   메뉴 화면
+================================================= */
+
+#menuScreen {
+
+    flex: 1;
+
+    display: flex;
+
+    justify-content: space-around;
+
+    align-items: flex-start;
+
+    padding-top: 25px;
+
+}
+
+
+/* =================================================
+   메뉴
+================================================= */
+
+.menu {
+
+    width: 260px;
+
+    min-height: 300px;
+
+}
+
+
+.menu-title {
+
+    text-align: center;
+
+    padding: 5px;
+
+    margin-bottom: 12px;
+
+    color: white;
+
+    background:
+
+        linear-gradient(
+            to bottom,
+            #007a22,
+            #006017
+        );
+
+    border-top:
+        1px solid #00cc44;
+
+    font-weight: bold;
+
+}
+
+
+.contents-title {
+
+    background:
+
+        linear-gradient(
+            to bottom,
+            #a50062,
+            #700040
+        );
+
+    border-top:
+        1px solid #ff3aa0;
+
+}
+
+
+/* =================================================
+   Hi-Special
+================================================= */
+
+.special {
+
+    border:
+        2px solid #b00070;
+
+    padding: 8px;
+
+    background:
+
+        linear-gradient(
+            to bottom,
+            #6f003f,
+            #850050
+        );
+
+}
+
+
+.special .menu-title {
+
+    background: transparent;
+
+    color: yellow;
+
+    font-size: 16px;
+
+}
+
+
+/* =================================================
+   메뉴 항목
+================================================= */
+
+.menu-item {
+
+    padding: 3px 8px;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+}
+
+
+.menu-item:hover,
+.menu-item.selected {
+
+    background: #eeeeee;
+
+    color: #000080;
+
+}
+
+
+/* =================================================
+   콘텐츠 화면
+================================================= */
+
+#contentScreen {
+
+    display: none;
+
+    flex: 1;
+
+    padding-top: 25px;
+
+}
+
+
+.content-title {
+
+    color: yellow;
+
+    font-size: 20px;
+
+    margin-bottom: 20px;
+
+}
+
+
+.message {
+
+    margin: 8px 0;
+
+}
+
+
+.back {
+
+    margin-top: 30px;
+
+    color: cyan;
+
+}
+
+
+/* =================================================
+   하단 명령창
+================================================= */
+
+.bottom-menu {
+
+    height: 60px;
+
+    border-top:
+        2px solid #15158c;
+
+    padding-top: 7px;
+
+    font-size: 15px;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+}
+
+
+.command-line {
+
+    display: flex;
+
+    margin-top: 5px;
+
+}
+
+
+.prompt {
+
+    margin-right: 8px;
+
+}
+
+
+#commandInput {
+
+    flex: 1;
+
+    background: transparent;
+
+    border: none;
+
+    outline: none;
+
+    color: white;
+
+    font-family: inherit;
+
+    font-size: 16px;
+
+}
+
+
+.blink {
+
+    animation:
+        blink 1s infinite;
+
+}
+
+
+@keyframes blink {
+
+    50% {
+        opacity: 0;
+    }
+
+}
+
+
+/* =================================================
+   모바일
+================================================= */
+
+@media (max-width: 800px) {
+
+    #terminal {
+
+        padding:
+            8px 10px;
+
+    }
+
+
+    #menuScreen {
+
+        justify-content:
+            flex-start;
+
+        gap: 20px;
+
+        overflow-x: auto;
+
+    }
+
+
+    .menu {
+
+        min-width: 230px;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =================================================
+     ① 하이텔 인트로 영상
+================================================= -->
+
+<div id="introScreen">
+
+
+    <video
+
+        id="introVideo"
+
+        autoplay
+
+        playsinline
+
+        preload="auto"
+
+    >
+
+        <source
+            src="Hitel01410.mp4"
+            type="video/mp4"
+        >
+
+        브라우저가 동영상을 지원하지 않습니다.
+
+    </video>
+
+
+    <!-- 영상 건너뛰기 -->
+
+    <button id="skipIntro">
+
+        SKIP ▶
+
+    </button>
+
+
+</div>
+
+
+
+<!-- =================================================
+     ② 하이텔 본 화면
+================================================= -->
+
+<div id="terminal">
+
+
+    <!-- 상단 -->
+
+    <div class="header">
+
+
+        <div class="logo">
+
+            하이텔
+
+        </div>
+
+
+        <div class="title">
+
+            하이텔
+
+        </div>
+
+
+        <div class="service">
+
+            케이티하이텔
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =================================================
+         메인 메뉴
+    ================================================= -->
+
+    <div id="menuScreen">
+
+
+        <!-- Communication -->
+
+        <div class="menu">
+
+
+            <div class="menu-title">
+
+                Communication
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="네티즌광장">
+
+                11. 네티즌광장
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="메일센터">
+
+                12. 메일센터
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="대화">
+
+                13. 대화
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="자료실">
+
+                14. 자료실
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="동호회">
+
+                15. 동호회/모임
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="가이드">
+
+                16. 가이드
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="인터넷">
+
+                17. 인터넷
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- Contents -->
+
+        <div class="menu">
+
+
+            <div class="menu-title contents-title">
+
+                Contents
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="뉴스매거진">
+
+                21. 뉴스/매거진
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="스포츠">
+
+                22. 스포츠/경기
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="방송">
+
+                23. 방송/영화
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="문화">
+
+                24. 문화/레저
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="증권">
+
+                25. 증권/금융
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="커뮤니티">
+
+                26. 커뮤니티워크
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="홈페이지">
+
+                27. 홈페이지
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- Hi-Special -->
+
+        <div class="menu special">
+
+
+            <div class="menu-title">
+
+                ★ Hi-Special ★
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="하이텔길라잡이">
+
+                1. 하이텔길라잡이
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="추천서비스">
+
+                2. 추천서비스
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="정보찾기">
+
+                3. 정보 찾기
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="신상품">
+
+                4. 신상품 이벤트
+
+            </div>
+
+
+            <div class="menu-item"
+                 data-menu="서비스교실">
+
+                5. 서비스 교실
+
+            </div>
+
+
+            <!-- ★ 삼양리빙랩 ★ -->
+
+            <div class="menu-item"
+                 data-menu="삼양리빙랩">
+
+                6. 삼양리빙랩
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =================================================
+         콘텐츠 화면
+    ================================================= -->
+
+    <div id="contentScreen">
+
+
+        <div
+            class="content-title"
+            id="contentTitle">
+
+            서비스
+
+        </div>
+
+
+        <div id="contentBody">
+
+        </div>
+
+
+        <div class="back">
+
+            [ESC] 이전 화면으로 돌아가기
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =================================================
+         하단
+    ================================================= -->
+
+    <div class="bottom-menu">
+
+
+        이동(GO,인덱스)
+
+        통화(CALL)
+
+        대화(SAY)
+
+        쪽지(MM)
+
+        메시지(ME)
+
+        프로필(PF)
+
+        명령어(CMD)
+
+
+        <div class="command-line">
+
+
+            <span class="prompt">
+
+                하이텔&gt;
+
+            </span>
+
+
+            <input
+
+                type="text"
+
+                id="commandInput"
+
+                autocomplete="off"
+
+                autofocus
+
+            >
+
+
+            <span class="blink">
+
+                █
+
+            </span>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+/* =================================================
+   인트로 영상 처리
+================================================= */
+
+const introScreen =
+    document.getElementById(
+        "introScreen"
+    );
+
+
+const introVideo =
+    document.getElementById(
+        "introVideo"
+    );
+
+
+const skipIntro =
+    document.getElementById(
+        "skipIntro"
+    );
+
+
+
+/*
+    영상이 끝나면
+    인트로를 없애고
+    하이텔 메뉴를 보여준다.
+*/
+
+function finishIntro() {
+
+    introScreen.style.opacity = "0";
+
+    introScreen.style.transition =
+        "opacity 0.8s ease";
+
+
+    setTimeout(function() {
+
+        introScreen.style.display =
+            "none";
+
+
+        commandInput.focus();
+
+    }, 800);
+
+}
+
+
+/* 영상 종료 */
+
+introVideo.addEventListener(
+    "ended",
+    finishIntro
+);
+
+
+/* SKIP 버튼 */
+
+skipIntro.addEventListener(
+    "click",
+    function() {
+
+        introVideo.pause();
+
+        finishIntro();
+
+    }
+);
+
+
+/*
+   혹시 브라우저에서
+   자동재생이 지연되는 경우
+*/
+
+introVideo.play().catch(
+    function(error) {
+
+        console.log(
+            "자동재생이 차단되었습니다.",
+            error
+        );
+
+    }
+);
+
+
+
+/* =================================================
+   메뉴 시스템
+================================================= */
+
+const menuItems =
+    document.querySelectorAll(
+        ".menu-item"
+    );
+
+
+const menuScreen =
+    document.getElementById(
+        "menuScreen"
+    );
+
+
+const contentScreen =
+    document.getElementById(
+        "contentScreen"
+    );
+
+
+const contentTitle =
+    document.getElementById(
+        "contentTitle"
+    );
+
+
+const contentBody =
+    document.getElementById(
+        "contentBody"
+    );
+
+
+const commandInput =
+    document.getElementById(
+        "commandInput"
+    );
+
+
+let selectedIndex = 0;
+
+
+
+/* =================================================
+   서비스 데이터
+================================================= */
+
+const serviceData = {
+
+
+    "네티즌광장": `
+
+        <div class="message">
+
+        ====================================
+
+        </div>
+
+        <div class="message">
+
+        네티즌 광장에 접속했습니다.
+
+        </div>
+
+        <div class="message">
+
+        하이텔 이용자들과 자유롭게 이야기할 수 있습니다.
+
+        </div>
+
+        <div class="message">
+
+        1. 자유게시판
+
+        </div>
+
+        <div class="message">
+
+        2. 오늘의 이야기
+
+        </div>
+
+        <div class="message">
+
+        3. 인기 게시물
+
+        </div>
+
+    `,
+
+
+    "메일센터": `
+
+        <div class="message">
+
+        [ 하이텔 메일센터 ]
+
+        </div>
+
+        <div class="message">
+
+        새로운 편지가 없습니다.
+
+        </div>
+
+    `,
+
+
+    "동호회": `
+
+        <div class="message">
+
+        [ 하이텔 동호회 ]
+
+        </div>
+
+        <div class="message">
+
+        1. 컴퓨터 동호회
+
+        </div>
+
+        <div class="message">
+
+        2. 영화 동호회
+
+        </div>
+
+        <div class="message">
+
+        3. 음악 동호회
+
+        </div>
+
+        <div class="message">
+
+        4. 여행 동호회
+
+        </div>
+
+    `,
+
+
+    "뉴스매거진": `
+
+        <div class="message">
+
+        [ 뉴스 / 매거진 ]
+
+        </div>
+
+        <div class="message">
+
+        오늘의 주요 뉴스입니다.
+
+        </div>
+
+    `,
+
+
+    "하이텔길라잡이": `
+
+        <div class="message">
+
+        ====================================
+
+        </div>
+
+        <div class="message">
+
+        하이텔에 오신 것을 환영합니다.
+
+        </div>
+
+        <div class="message">
+
+        HITEL INFORMATION SERVICE
+
+        </div>
+
+        <div class="message">
+
+        ====================================
+
+        </div>
+
+    `
+
+};
+
+
+
+/* =================================================
+   메뉴 선택
+================================================= */
+
+function updateSelection() {
+
+
+    menuItems.forEach(
+        item => {
+
+            item.classList.remove(
+                "selected"
+            );
+
+        }
+    );
+
+
+    menuItems[selectedIndex]
+        .classList.add(
+            "selected"
+        );
+
+}
+
+
+
+/* =================================================
+   서비스 열기
+================================================= */
+
+function openService(name) {
+
+
+    /* -----------------------------------------
+       삼양리빙랩
+       별도의 HTML 파일로 이동
+    ----------------------------------------- */
+
+    if (
+        name === "삼양리빙랩"
+    ) {
+
+        window.location.href =
+            "hitel_terminal_menu%20V3.html";
+
+        return;
+
+    }
+
+
+
+    /* -----------------------------------------
+       일반 메뉴
+    ----------------------------------------- */
+
+    menuScreen.style.display =
+        "none";
+
+
+    contentScreen.style.display =
+        "block";
+
+
+    contentTitle.innerText =
+        "▶ " + name;
+
+
+    if (serviceData[name]) {
+
+
+        contentBody.innerHTML =
+            serviceData[name];
+
+
+    }
+
+    else {
+
+
+        contentBody.innerHTML = `
+
+            <div class="message">
+
+            [ ${name} ]
+
+            </div>
+
+
+            <div class="message">
+
+            현재 서비스를 준비 중입니다.
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+
+/* =================================================
+   메인 화면으로
+================================================= */
+
+function goMain() {
+
+
+    contentScreen.style.display =
+        "none";
+
+
+    menuScreen.style.display =
+        "flex";
+
+
+    commandInput.value = "";
+
+
+    commandInput.focus();
+
+}
+
+
+
+/* =================================================
+   마우스 메뉴
+================================================= */
+
+menuItems.forEach(
+    (item, index) => {
+
+
+        item.addEventListener(
+            "click",
+            function() {
+
+
+                selectedIndex =
+                    index;
+
+
+                updateSelection();
+
+
+                openService(
+                    this.dataset.menu
+                );
+
+
+            }
+        );
+
+
+    }
+);
+
+
+
+/* =================================================
+   키보드
+================================================= */
+
+document.addEventListener(
+    "keydown",
+    function(e) {
+
+
+        /* ESC */
+
+        if (
+            e.key === "Escape"
+        ) {
+
+            goMain();
+
+            return;
+
+        }
+
+
+        /* 영상 재생 중 */
+
+        if (
+            introScreen.style.display !==
+            "none"
+        ) {
+
+            return;
+
+        }
+
+
+        /* 내용 화면 */
+
+        if (
+            contentScreen.style.display ===
+            "block"
+        ) {
+
+            return;
+
+        }
+
+
+        /* 아래 */
+
+        if (
+            e.key === "ArrowDown"
+        ) {
+
+            e.preventDefault();
+
+
+            selectedIndex++;
+
+
+            if (
+                selectedIndex >=
+                menuItems.length
+            ) {
+
+                selectedIndex = 0;
+
+            }
+
+
+            updateSelection();
+
+        }
+
+
+        /* 위 */
+
+        if (
+            e.key === "ArrowUp"
+        ) {
+
+            e.preventDefault();
+
+
+            selectedIndex--;
+
+
+            if (
+                selectedIndex < 0
+            ) {
+
+                selectedIndex =
+                    menuItems.length - 1;
+
+            }
+
+
+            updateSelection();
+
+        }
+
+
+        /* Enter */
+
+        if (
+            e.key === "Enter" &&
+            document.activeElement !==
+            commandInput
+        ) {
+
+
+            const name =
+                menuItems[
+                    selectedIndex
+                ].dataset.menu;
+
+
+            openService(name);
+
+        }
+
+
+    }
+);
+
+
+
+/* =================================================
+   명령어
+================================================= */
+
+commandInput.addEventListener(
+    "keydown",
+    function(e) {
+
+
+        if (
+            e.key !== "Enter"
+        ) {
+
+            return;
+
+        }
+
+
+        const command =
+            this.value
+            .trim()
+            .toUpperCase();
+
+
+
+        /* MENU */
+
+        if (
+            command === "MENU"
+        ) {
+
+            goMain();
+
+        }
+
+
+        /* HELP */
+
+        else if (
+            command === "HELP"
+        ) {
+
+
+            menuScreen.style.display =
+                "none";
+
+
+            contentScreen.style.display =
+                "block";
+
+
+            contentTitle.innerText =
+                "▶ HELP";
+
+
+            contentBody.innerHTML = `
+
+                <div class="message">
+
+                사용 가능한 명령어
+
+                </div>
+
+                <div class="message">
+
+                ------------------------------------
+
+                </div>
+
+                <div class="message">
+
+                HELP - 도움말
+
+                </div>
+
+                <div class="message">
+
+                MENU - 초기 메뉴
+
+                </div>
+
+                <div class="message">
+
+                GO 삼양리빙랩 - 삼양리빙랩
+
+                </div>
+
+            `;
+
+        }
+
+
+        /* 삼양리빙랩 */
+
+        else if (
+            command ===
+            "GO 삼양리빙랩"
+        ) {
+
+            openService(
+                "삼양리빙랩"
+            );
+
+        }
+
+
+        else if (
+            command !== ""
+        ) {
+
+            alert(
+                "알 수 없는 명령입니다."
+            );
+
+        }
+
+
+        this.value = "";
+
+    }
+);
+
+
+
+/* =================================================
+   초기 메뉴 선택
+================================================= */
+
+updateSelection();
+
+</script>
+
+
+</body>
+
+</html>

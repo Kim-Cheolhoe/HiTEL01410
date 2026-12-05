@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HiTEL Terminal Menu</title>
+<style>
+:root{--bg:#001a66;--panel:#002a88;--fg:#f2f5ff;--cyan:#66ffff;--yellow:#ffff66;--green:#77ff99;--red:#ff7b8b;--muted:#aebce8;--line:#4c78d8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:var(--fg);font-family:"D2Coding","Courier New",monospace}
+body{display:flex;align-items:center;justify-content:center;padding:14px}
+.terminal{width:min(1150px,100%);min-height:760px;background:var(--bg);border:10px solid #151515;box-shadow:0 0 0 2px #555,0 0 32px #1688ff66,inset 0 0 50px #0009;position:relative;overflow:hidden}
+.terminal:after{content:"";pointer-events:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,#fff0 0,#fff0 3px,#0002 4px);mix-blend-mode:multiply}
+.screen{position:relative;z-index:1;padding:20px;min-height:740px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--line);padding-bottom:10px}
+.logo{font-weight:900;font-size:clamp(24px,4vw,44px);color:var(--cyan);letter-spacing:5px;text-shadow:0 0 8px #0ff}
+.status{text-align:right;color:var(--muted);font-size:13px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:1px solid var(--cyan);background:#002476;color:var(--cyan);font:inherit;padding:8px 12px;cursor:pointer}
+.btn:hover,.btn.active{background:var(--cyan);color:#00154e}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.danger:hover{background:var(--red);color:#111}
+.btn.small{padding:5px 9px;font-size:12px}
+.hidden{display:none!important}
+.message{min-height:26px;color:var(--yellow);padding:4px 0}
+.title{color:var(--yellow);text-align:center;font-size:20px;margin:14px 0 8px}
+.help{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.6}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 26px}
+.menu-item{display:flex;gap:8px;align-items:center;padding:10px;border:1px solid transparent;cursor:pointer}
+.menu-item:hover,.menu-item.selected{border-color:var(--cyan);background:#00369c}
+.num{color:var(--yellow);min-width:28px}
+.go{margin-left:auto;color:var(--green);font-size:12px;white-space:nowrap}
+.command{margin-top:auto;border-top:1px dashed var(--line);padding-top:14px;display:flex;align-items:center;gap:8px}
+.prompt{color:var(--green);white-space:nowrap}
+.input{flex:1;background:#00134b;border:0;border-bottom:2px solid var(--cyan);color:#fff;font:inherit;font-size:17px;padding:8px;outline:none}
+.box{border:1px solid var(--line);padding:16px;background:#001758;margin-top:10px}
+.content-frame{flex:1;display:flex;flex-direction:column;min-height:0}
+.content-body{flex:1;min-height:380px;background:#00061f;border:1px solid var(--line);overflow:auto;padding:16px}
+.content-body.no-pad{padding:0}
+.content-body iframe{width:100%;height:100%;min-height:420px;border:0;background:#fff}
+.content-body img{max-width:100%;display:block;margin:0 auto}
+.content-text{white-space:pre-wrap;line-height:1.75}
+.iframe-fallback{padding:20px;text-align:center;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px;text-align:left;vertical-align:middle}
+th{color:var(--yellow)}
+input,textarea,select{width:100%;background:#001447;color:#fff;border:1px solid var(--line);padding:9px;font:inherit}
+textarea{min-height:120px;resize:vertical}
+label{display:block;color:var(--cyan);margin:10px 0 5px;font-size:13px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.admin-list{margin-top:16px;overflow:auto;max-height:280px}
+.badge{display:inline-block;padding:2px 6px;border:1px solid var(--green);color:var(--green);font-size:11px}
+.footer{text-align:center;color:#748ccb;font-size:12px;margin-top:14px}
+.cursor{display:inline-block;width:9px;height:16px;background:var(--fg);vertical-align:middle;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.preview-wrap{margin-top:8px;border:1px dashed var(--line);padding:10px;text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center}
+.preview-wrap img{max-width:100%;max-height:160px}
+.preview-wrap.empty{color:var(--muted);font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media(max-width:700px){
+  .terminal{border-width:4px;min-height:100vh}
+  .screen{padding:13px}
+  .menu-grid,.form-grid{grid-template-columns:1fr}
+  .status{display:none}
+  .command{align-items:flex-start;flex-direction:column}
+  .input{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="terminal"><main class="screen">
+
+<header class="top">
+  <div class="logo">한국통신 HiTEL </div>
+  <div class="status">
+    <div id="clock"></div>
+    <div>CONNECT 01410 / 2400 BPS</div>
+    <div>ANSI TERMINAL MODE</div>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="btn active" id="userTab">[F1] 사용자</button>
+  <button class="btn" id="adminTab">[F9] 운영자</button>
+  <button class="btn" id="homeBtn">[HOME] 초기화면</button>
+</nav>
+
+<div id="message" class="message">한국PC통신 HiTEL에 오신 것을 환영합니다.</div>
+
+<section id="userView" style="display:flex;flex-direction:column;flex:1;min-height:0">
+  <div class="title" id="userTitle">*** HiTEL 종합 정보 서비스 ***</div>
+  <div id="breadcrumb" class="help"></div>
+  <div id="menuGrid" class="menu-grid"></div>
+  <div class="command">
+    <span class="prompt">명령어 &gt;</span>
+    <input id="commandInput" class="input" autocomplete="off" placeholder="번호 또는 GO 코드를 입력하세요">
+    <button class="btn" id="runBtn">실행</button>
+  </div>
+  <div class="help">번호 또는 <b>GO 코드</b> 입력 · <b>HOME</b> 초기화면 · <b>BACK</b> 이전 화면 · ↑↓ 선택</div>
+</section>
+
+<section id="contentView" class="hidden content-frame">
+  <div class="title" id="contentTitle"></div>
+  <div id="contentBody" class="content-body"></div>
+  <div class="actions">
+    <button class="btn" id="backBtn">[B] 이전</button>
+    <button class="btn" id="contentHomeBtn">[H] 초기화면</button>
+    <button class="btn hidden" id="openNewTabBtn">새 창에서 열기</button>
+  </div>
+</section>
+
+<section id="loginView" class="hidden box">
+  <div class="title">*** SYSOP LOGIN ***</div>
+  <label for="adminPassword">운영자 비밀번호</label>
+  <input id="adminPassword" type="password" placeholder="기본 비밀번호: 1234">
+  <div class="actions">
+    <button class="btn" id="loginBtn">로그인</button>
+    <button class="btn" id="cancelLoginBtn">취소</button>
+  </div>
+</section>
+
+<section id="adminView" class="hidden">
+  <div class="title">*** SYSOP MENU MANAGEMENT ***</div>
+  <div class="box">
+    <input type="hidden" id="editId">
+    <div class="form-grid">
+      <div>
+        <label>메뉴명 *</label>
+        <input id="menuName" maxlength="30" placeholder="예: 공지사항">
+      </div>
+      <div>
+        <label>GO 코드 *</label>
+        <input id="menuCode" maxlength="15" placeholder="예: NOTICE">
+      </div>
+      <div>
+        <label>메뉴 유형</label>
+        <select id="menuType">
+          <option value="folder">서브메뉴 폴더</option>
+          <option value="text">텍스트</option>
+          <option value="link">외부 링크(내부화면 표시)</option>
+          <option value="image">이미지</option>
+        </select>
+      </div>
+      <div>
+        <label>상위 메뉴</label>
+        <select id="menuParent"><option value="">최상위 메뉴</option></select>
+      </div>
+      <div>
+        <label>표시 순서</label>
+        <input id="menuOrder" type="number" min="1" value="1">
+      </div>
+      <div>
+        <label><input id="menuEnabled" type="checkbox" checked style="width:auto"> 사용자 화면에 공개</label>
+      </div>
+    </div>
+
+    <div id="fieldText">
+      <label>텍스트 내용</label>
+      <textarea id="menuContent" placeholder="사용자 화면에 표시할 텍스트 내용"></textarea>
+    </div>
+
+    <div id="fieldLink" class="hidden">
+      <label>외부 링크 URL (https://로 시작)</label>
+      <input id="menuLinkUrl" placeholder="https://example.com">
+      <div class="help">해당 사이트가 프레임 내 표시(iframe)를 허용하지 않는 경우, 사용자 화면에서 "새 창에서 열기" 버튼이 함께 제공됩니다.</div>
+    </div>
+
+    <div id="fieldImage" class="hidden">
+      <label>이미지 URL (선택)</label>
+      <input id="menuImageUrl" placeholder="https://example.com/image.jpg">
+      <label>또는 이미지 파일 업로드</label>
+      <input id="menuImageFile" type="file" accept="image/*">
+      <div class="help">업로드한 파일은 브라우저 localStorage에 이미지 데이터로 저장됩니다. 용량이 큰 이미지를 다수 등록하면 저장 공간 제한(약 5MB)에 도달할 수 있습니다.</div>
+      <div id="imagePreview" class="preview-wrap empty">미리보기 없음</div>
+      <button class="btn small" id="clearImageBtn" type="button">이미지 지우기</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="saveBtn">신규 등록</button>
+      <button class="btn" id="resetBtn">입력 초기화</button>
+      <button class="btn" id="exportBtn">JSON 백업</button>
+      <label class="btn" style="margin:0">JSON 복원<input id="importFile" type="file" accept="application/json" hidden></label>
+    </div>
+  </div>
+
+  <div class="admin-list">
+    <table>
+      <thead><tr><th>순서</th><th>메뉴명</th><th>상위 메뉴</th><th>GO 코드</th><th>유형</th><th>상태</th><th>관리</th></tr></thead>
+      <tbody id="adminRows"></tbody>
+    </table>
+  </div>
+
+  <div class="actions">
+    <button class="btn danger" id="logoutBtn">운영자 로그아웃</button>
+    <button class="btn danger" id="resetDataBtn">기본 데이터 복원</button>
+  </div>
+</section>
+
+<footer class="footer">HiTEL Web Terminal Demo · 데이터는 현재 브라우저의 localStorage에 저장됩니다. <span class="cursor"></span></footer>
+</main></div>
+
+<script>
+(()=>{
+const KEY='hitel_terminal_menus_v2', PASS='1234';
+const $=id=>document.getElementById(id);
+
+const defaults=[
+{id:crypto.randomUUID(),name:'공지사항',code:'NOTICE',type:'text',order:1,parentId:null,enabled:true,content:'[HiTEL 공지]\nHiTEL 웹 터미널에 오신 것을 환영합니다.\n운영자 화면에서 메뉴, 서브메뉴, 링크, 이미지를 자유롭게 등록할 수 있습니다.'},
+{id:crypto.randomUUID(),name:'고객지원',code:'SUPPORT',type:'folder',order:2,parentId:null,enabled:true,content:''},
+{id:crypto.randomUUID(),name:'자료실',code:'DATA',type:'folder',order:3,parentId:null,enabled:true,content:''},
+{id:crypto.randomUUID(),name:'이용 안내',code:'HELP',type:'text',order:4,parentId:null,enabled:true,content:'번호 또는 GO 코드를 입력해 이동합니다.\n예: 1 또는 GO NOTICE\n\nHOME: 초기화면\nBACK: 이전 화면'},
+];
+// attach children after creation (need parent ids)
+const supportId=defaults[1].id, dataId=defaults[2].id;
+defaults.push(
+{id:crypto.randomUUID(),name:'자주 묻는 질문',code:'FAQ',type:'text',order:1,parentId:supportId,enabled:true,content:'자주 묻는 질문\n\nQ. 비밀번호를 잊었어요.\nA. 운영자에게 문의해 주세요.'},
+{id:crypto.randomUUID(),name:'KT 홈페이지',code:'KTHOME',type:'link',order:2,parentId:supportId,enabled:true,content:'https://www.kt.com'},
+{id:crypto.randomUUID(),name:'샘플 이미지',code:'SAMPLEIMG',type:'image',order:1,parentId:dataId,enabled:true,content:'',imageData:''}
+);
+
+function load(){
+  try{const x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)?x:structuredClone(defaults)}
+  catch{return structuredClone(defaults)}
+}
+let menus=load();
+if(!localStorage.getItem(KEY))persist();
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(menus))}catch(e){msg('저장 공간이 부족합니다. 이미지 용량을 줄이거나 일부 메뉴를 삭제하세요.',true)}}
+
+let selected=0, admin=false, currentParent=null, navStack=[];
+
+function msg(t,error=false){$('message').textContent=t;$('message').style.color=error?'var(--red)':'var(--yellow)'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function show(id){
+  ['userView','contentView','loginView','adminView'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+  $('userTab').classList.toggle('active',id==='userView'||id==='contentView');
+  $('adminTab').classList.toggle('active',id==='adminView'||id==='loginView');
+}
+
+function children(parent=currentParent){
+  return menus.filter(x=>x.enabled&&(x.parentId||null)===(parent||null)).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
+}
+function menuPath(id){
+  const path=[];let cur=menus.find(x=>x.id===id);const seen=new Set();
+  while(cur&&!seen.has(cur.id)){seen.add(cur.id);path.unshift(cur);cur=menus.find(x=>x.id===cur.parentId)}
+  return path;
+}
+
+function renderUser(){
+  const arr=children();
+  const parent=menus.find(x=>x.id===currentParent);
+  $('userTitle').textContent=parent?`*** ${parent.name} ***`:'*** HiTEL 종합 정보 서비스 ***';
+  const path=currentParent?menuPath(currentParent):[];
+  $('breadcrumb').textContent='위치: HOME'+path.map(x=>' > '+x.name).join('');
+  const up=currentParent?`<div class="menu-item" data-up="1"><span class="num">00.</span><span>.. 이전 메뉴</span><span class="go">BACK</span></div>`:'';
+  const typeMark={folder:'[+] ',link:'[L] ',image:'[IMG] ',text:''};
+  $('menuGrid').innerHTML=up+(arr.length
+    ? arr.map((m,i)=>`<div class="menu-item ${i===selected?'selected':''}" data-i="${i}"><span class="num">${String(i+1).padStart(2,'0')}.</span><span>${typeMark[m.type]||''}${escapeHtml(m.name)}</span><span class="go">GO ${escapeHtml(m.code)}</span></div>`).join('')
+    : '<div>등록된 하위 메뉴가 없습니다.</div>');
+  document.querySelectorAll('.menu-item[data-i]').forEach(el=>el.onclick=()=>openMenu(arr[+el.dataset.i]));
+  const u=document.querySelector('[data-up]'); if(u)u.onclick=backFolder;
+}
+
+function goFolder(m){navStack.push(currentParent);currentParent=m.id;selected=0;renderUser();msg(`${m.name} 서브메뉴로 이동했습니다.`)}
+function backFolder(){
+  if(currentParent){
+    const m=menus.find(x=>x.id===currentParent);
+    currentParent=m?(m.parentId||null):null;
+    selected=0;renderUser();show('userView');msg('이전 메뉴로 이동했습니다.');
+  } else home();
+}
+
+function openMenu(m){
+  if(!m)return msg('해당 메뉴를 찾을 수 없습니다.',true);
+  if(m.type==='folder'){goFolder(m);return}
+  $('openNewTabBtn').classList.add('hidden');
+  $('contentBody').classList.remove('no-pad');
+  if(m.type==='link'){
+    if(!/^https?:\/\//i.test(m.content))return msg('유효하지 않은 링크입니다.',true);
+    $('contentTitle').textContent=`[ ${m.name} / GO ${m.code} ]`;
+    $('contentBody').classList.add('no-pad');
+    $('contentBody').innerHTML=`<iframe src="${escapeHtml(m.content)}" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>`;
+    $('openNewTabBtn').classList.remove('hidden');
+    $('openNewTabBtn').onclick=()=>window.open(m.content,'_blank','noopener');
+    show('contentView');
+    msg(`${m.name} 화면을 프레임 안에서 불러왔습니다. 사이트 정책상 표시가 차단되면 "새 창에서 열기"를 이용하세요.`);
+    return;
+  }
+  if(m.type==='image'){
+    const src=m.imageData||m.content;
+    if(!src)return msg('등록된 이미지가 없습니다.',true);
+    $('contentTitle').textContent=`[ ${m.name} / GO ${m.code} ]`;
+    $('contentBody').innerHTML=`<img src="${escapeHtml(src)}" alt="${escapeHtml(m.name)}">`;
+    show('contentView');
+    msg(`${m.name} 이미지를 불러왔습니다.`);
+    return;
+  }
+  // text
+  $('contentTitle').textContent=`[ ${m.name} / GO ${m.code} ]`;
+  $('contentBody').innerHTML=`<div class="content-text">${escapeHtml(m.content)}</div>`;
+  show('contentView');
+  msg(`${m.name} 서비스에 접속했습니다.`);
+}
+
+function execute(){
+  let q=$('commandInput').value.trim(); $('commandInput').value=''; if(!q)return;
+  if(/^home$/i.test(q)){home();return}
+  if(/^back$/i.test(q)){backFolder();return}
+  q=q.replace(/^go\s+/i,'').trim();
+  const arr=children();
+  let m=/^\d+$/.test(q) ? arr[Number(q)-1] : menus.find(x=>x.enabled&&x.code.toUpperCase()===q.toUpperCase());
+  openMenu(m);
+}
+
+function home(){currentParent=null;navStack=[];selected=0;renderUser();show('userView');msg('초기 화면입니다. 메뉴 번호 또는 GO 코드를 입력하세요.');setTimeout(()=>$('commandInput')?.focus(),0)}
+
+// ---------- Admin ----------
+function typeLabel(t){return {folder:'서브메뉴 폴더',text:'텍스트',link:'외부 링크',image:'이미지'}[t]||t}
+
+function renderParentOptions(excludeId=''){
+  const current=$('menuParent').value;
+  const descendants=new Set();
+  function mark(id){menus.filter(x=>x.parentId===id).forEach(x=>{descendants.add(x.id);mark(x.id)})}
+  if(excludeId)mark(excludeId);
+  const opts=menus.filter(x=>x.type==='folder'&&x.id!==excludeId&&!descendants.has(x.id))
+    .sort((a,b)=>a.order-b.order)
+    .map(x=>`<option value="${x.id}">${escapeHtml(menuPath(x.id).map(y=>y.name).join(' > '))}</option>`).join('');
+  $('menuParent').innerHTML='<option value="">최상위 메뉴</option>'+opts;
+  $('menuParent').value=[...$('menuParent').options].some(o=>o.value===current)?current:'';
+}
+
+function renderAdmin(){
+  const arr=[...menus].sort((a,b)=>(a.parentId||'').localeCompare(b.parentId||'')||a.order-b.order);
+  $('adminRows').innerHTML=arr.map(m=>{
+    const p=menus.find(x=>x.id===m.parentId);
+    return `<tr><td>${m.order}</td><td>${escapeHtml(m.name)}</td><td>${p?escapeHtml(p.name):'최상위'}</td><td>GO ${escapeHtml(m.code)}</td><td>${typeLabel(m.type)}</td><td><span class="badge">${m.enabled?'공개':'숨김'}</span></td><td><button class="btn small" data-edit="${m.id}">수정</button> <button class="btn danger small" data-del="${m.id}">삭제</button></td></tr>`;
+  }).join('');
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>del(b.dataset.del));
+  renderParentOptions($('editId').value);
+}
+
+function updateTypeFields(){
+  const t=$('menuType').value;
+  $('fieldText').classList.toggle('hidden',t!=='text');
+  $('fieldLink').classList.toggle('hidden',t!=='link');
+  $('fieldImage').classList.toggle('hidden',t!=='image');
+}
+
+function updateImagePreview(src){
+  if(src){$('imagePreview').classList.remove('empty');$('imagePreview').innerHTML=`<img src="${src}" alt="preview">`}
+  else{$('imagePreview').classList.add('empty');$('imagePreview').textContent='미리보기 없음'}
+}
+
+let pendingImageData='';
+
+function clearForm(){
+  $('editId').value='';
+  $('menuName').value='';
+  $('menuCode').value='';
+  $('menuType').value='text';
+  $('menuOrder').value=menus.length+1;
+  $('menuContent').value='';
+  $('menuLinkUrl').value='';
+  $('menuImageUrl').value='';
+  $('menuImageFile').value='';
+  pendingImageData='';
+  updateImagePreview('');
+  $('menuEnabled').checked=true;
+  updateTypeFields();
+  renderParentOptions();
+  $('menuParent').value='';
+  $('saveBtn').textContent='신규 등록';
+}
+
+function edit(id){
+  const m=menus.find(x=>x.id===id); if(!m)return;
+  $('editId').value=m.id;
+  $('menuName').value=m.name;
+  $('menuCode').value=m.code;
+  $('menuType').value=m.type;
+  $('menuOrder').value=m.order;
+  $('menuEnabled').checked=m.enabled;
+  renderParentOptions(m.id);
+  $('menuParent').value=m.parentId||'';
+  $('menuContent').value=m.type==='text'?(m.content||''):'';
+  $('menuLinkUrl').value=m.type==='link'?(m.content||''):'';
+  $('menuImageUrl').value=m.type==='image'?(m.content||''):'';
+  $('menuImageFile').value='';
+  pendingImageData=m.type==='image'?(m.imageData||''):'';
+  updateImagePreview(pendingImageData||(m.type==='image'?m.content:''));
+  updateTypeFields();
+  $('saveBtn').textContent='수정 저장';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function save(){
+  const id=$('editId').value;
+  const name=$('menuName').value.trim();
+  const code=$('menuCode').value.trim().toUpperCase().replace(/\s+/g,'');
+  const type=$('menuType').value;
+  const order=Math.max(1,Number($('menuOrder').value)||1);
+  const parentId=$('menuParent').value||null;
+  const enabled=$('menuEnabled').checked;
+
+  if(!name||!code)return msg('메뉴명과 GO 코드를 입력하세요.',true);
+  if(!/^[A-Z0-9_-]+$/.test(code))return msg('GO 코드는 영문, 숫자, _, - 만 사용할 수 있습니다.',true);
+  if(menus.some(x=>x.code===code&&x.id!==id))return msg('이미 사용 중인 GO 코드입니다.',true);
+  if(parentId===id)return msg('자기 자신을 상위 메뉴로 지정할 수 없습니다.',true);
+
+  let content='', imageData='';
+  if(type==='text'){
+    content=$('menuContent').value.trim();
+    if(!content)return msg('텍스트 내용을 입력하세요.',true);
+  } else if(type==='link'){
+    content=$('menuLinkUrl').value.trim();
+    if(!/^https?:\/\//i.test(content))return msg('링크는 http:// 또는 https:// 로 시작해야 합니다.',true);
+  } else if(type==='image'){
+    content=$('menuImageUrl').value.trim();
+    imageData=pendingImageData||'';
+    if(!content&&!imageData)return msg('이미지 URL을 입력하거나 파일을 업로드하세요.',true);
+  } // folder: no content required
+
+  const data={id:id||crypto.randomUUID(),name,code,type,order,parentId,enabled,content,imageData};
+  if(id) menus=menus.map(x=>x.id===id?data:x);
+  else menus.push(data);
+  persist(); renderAdmin(); renderUser(); clearForm();
+  msg(id?'메뉴가 수정되었습니다.':'새 메뉴가 등록되었습니다.');
+}
+
+function del(id){
+  const m=menus.find(x=>x.id===id); if(!m)return;
+  const ids=new Set([id]); let changed=true;
+  while(changed){changed=false;menus.forEach(x=>{if(ids.has(x.parentId)&&!ids.has(x.id)){ids.add(x.id);changed=true}})}
+  const extra=ids.size-1;
+  const confirmMsg=extra>0?`'${m.name}' 메뉴와 포함된 하위 메뉴 ${extra}개를 삭제하시겠습니까?`:`'${m.name}' 메뉴를 삭제하시겠습니까?`;
+  if(confirm(confirmMsg)){
+    menus=menus.filter(x=>!ids.has(x.id));
+    persist(); renderAdmin(); renderUser(); clearForm();
+    msg('메뉴가 삭제되었습니다.');
+  }
+}
+
+function adminEntry(){
+  if(admin){show('adminView');renderAdmin();return}
+  show('loginView'); msg('운영자 비밀번호를 입력하세요.');
+  setTimeout(()=>$('adminPassword').focus(),0);
+}
+
+// ---------- Events ----------
+$('runBtn').onclick=execute;
+$('commandInput').onkeydown=e=>{
+  if(e.key==='Enter')execute();
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    const a=children();
+    if(a.length){selected=(selected+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;renderUser()}
+  }
+};
+$('userTab').onclick=home;
+$('homeBtn').onclick=home;
+$('backBtn').onclick=backFolder;
+$('contentHomeBtn').onclick=home;
+$('adminTab').onclick=adminEntry;
+$('cancelLoginBtn').onclick=home;
+
+$('loginBtn').onclick=()=>{
+  if($('adminPassword').value===PASS){
+    admin=true;$('adminPassword').value='';show('adminView');renderAdmin();clearForm();
+    msg('SYSOP 모드로 접속했습니다.');
+  } else msg('비밀번호가 올바르지 않습니다.',true);
+};
+$('adminPassword').onkeydown=e=>{if(e.key==='Enter')$('loginBtn').click()};
+
+$('menuType').onchange=updateTypeFields;
+$('saveBtn').onclick=save;
+$('resetBtn').onclick=clearForm;
+$('logoutBtn').onclick=()=>{admin=false;home();msg('운영자 모드에서 로그아웃했습니다.')};
+$('resetDataBtn').onclick=()=>{
+  if(confirm('모든 메뉴를 기본값으로 되돌리시겠습니까?')){
+    menus=structuredClone(defaults);persist();renderAdmin();renderUser();clearForm();
+    msg('기본 데이터로 복원되었습니다.');
+  }
+};
+
+$('menuImageFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  if(!f.type.startsWith('image/'))return msg('이미지 파일만 업로드할 수 있습니다.',true);
+  const r=new FileReader();
+  r.onload=()=>{pendingImageData=r.result;$('menuImageUrl').value='';updateImagePreview(pendingImageData);msg('이미지 파일을 불러왔습니다. 저장을 눌러 등록을 완료하세요.')};
+  r.readAsDataURL(f);
+};
+$('menuImageUrl').oninput=()=>{if($('menuImageUrl').value.trim()){pendingImageData='';$('menuImageFile').value='';updateImagePreview($('menuImageUrl').value.trim())}};
+$('clearImageBtn').onclick=()=>{pendingImageData='';$('menuImageUrl').value='';$('menuImageFile').value='';updateImagePreview('')};
+
+$('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(menus,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hitel-menu-backup.json'; a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('importFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const x=JSON.parse(r.result);
+      if(!Array.isArray(x))throw 0;
+      menus=x; persist(); renderAdmin(); renderUser(); clearForm();
+      msg('백업 데이터를 복원했습니다.');
+    }catch{msg('올바른 JSON 백업 파일이 아닙니다.',true)}
+  };
+  r.readAsText(f); e.target.value='';
+};
+
+function clock(){const d=new Date();$('clock').textContent=d.toLocaleString('ko-KR',{hour12:false})}
+setInterval(clock,1000); clock();
+
+updateTypeFields();
+renderUser();
+home();
+})();
+</script>
+</body>
+</html>
