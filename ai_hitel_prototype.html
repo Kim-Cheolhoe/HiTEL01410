@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI HiTEL — 지능에 접속하다</title>
+<style>
+:root{--bg:#07110c;--panel:#0b1b12;--line:#245b39;--green:#8df5ad;--muted:#69ae7d;--bright:#c1ffd0;--amber:#e8d38a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#10291a 0,#07110c 55%);color:var(--green);font-family:"Courier New",monospace;min-height:100vh}
+button,input{font:inherit}
+.shell{max-width:1120px;margin:0 auto;padding:24px 18px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);padding:14px 18px;background:#08170e;box-shadow:0 0 24px #0a2b17}
+.brand{font-size:clamp(24px,4vw,38px);font-weight:bold;letter-spacing:2px;color:var(--bright);text-shadow:0 0 12px #48d878}
+.brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:normal;margin-top:4px}
+.status{font-size:12px;text-align:right;line-height:1.8}.dot{display:inline-block;width:8px;height:8px;background:#64ed91;border-radius:50%;margin-right:7px;box-shadow:0 0 9px #64ed91}
+.hero{text-align:center;padding:34px 10px 24px}.hero h1{font-size:clamp(20px,4vw,30px);margin:0 0 10px;color:var(--bright)}.hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px}
+.panel{border:1px solid var(--line);background:rgba(8,24,14,.94);box-shadow:0 8px 30px #0005}
+.panel-head{padding:12px 14px;border-bottom:1px solid var(--line);color:var(--bright);font-size:13px;letter-spacing:1px}
+.menu{padding:8px}
+.menu button{display:flex;width:100%;gap:12px;align-items:center;text-align:left;color:var(--green);background:transparent;border:1px solid transparent;padding:12px 10px;cursor:pointer}
+.menu button:hover,.menu button.active{background:#102b1a;border-color:#36774c;color:var(--bright)}
+.num{color:var(--amber);min-width:24px}.menu strong{display:block;font-size:14px}.menu small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.hint{padding:12px 14px;border-top:1px dashed var(--line);color:var(--muted);font-size:11px;line-height:1.7}
+.main{display:flex;flex-direction:column;min-height:510px}
+.welcome{padding:18px 18px 10px;color:var(--muted);font-size:12px;line-height:1.8}
+.welcome b{color:var(--bright)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 14px}
+.quick button{border:1px solid var(--line);background:#0d2416;color:var(--green);padding:7px 10px;font-size:11px;cursor:pointer}
+.quick button:hover{border-color:var(--green);color:var(--bright)}
+.output{margin:0 18px 14px;border:1px solid #1b472c;background:#050d08;padding:14px;min-height:250px;max-height:390px;overflow:auto;font-size:13px;line-height:1.75;white-space:pre-wrap}
+.line-system{color:var(--muted)}.line-user{color:var(--amber)}.line-ai{color:var(--bright)}
+.prompt{display:flex;gap:8px;margin:0 18px 18px}
+.prompt label{padding:12px 0;color:var(--amber);font-size:12px;white-space:nowrap}
+.prompt input{min-width:0;flex:1;background:#050d08;border:1px solid var(--line);color:var(--bright);padding:12px;outline:none}
+.prompt input:focus{border-color:var(--green);box-shadow:0 0 0 2px #28633b55}
+.prompt button{background:#174327;border:1px solid #3d8855;color:var(--bright);padding:0 18px;cursor:pointer}
+.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#4f8d62;font-size:10px;padding:14px 2px}
+.toast{color:var(--amber);font-size:11px;padding:0 18px 14px;min-height:18px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.menu{display:grid;grid-template-columns:1fr 1fr}.main{min-height:440px}.output{min-height:220px}.status{font-size:10px}}
+@media(max-width:430px){.shell{padding:12px 10px 28px}.menu{grid-template-columns:1fr}.prompt{flex-wrap:wrap}.prompt label{width:100%;padding-bottom:0}.prompt button{padding:12px}.top{padding:12px}.hero{padding:26px 6px 18px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">AI HiTEL<small>HUMAN · INFORMATION · INTELLIGENCE NETWORK</small></div>
+    <div class="status"><span class="dot"></span>NETWORK ONLINE<br>GUEST SESSION · WEB</div>
+  </header>
+  <section class="hero">
+    <h1>지능에 접속하다.</h1>
+    <p>과거의 PC통신으로 미래의 인공지능과 대화합니다.<br>메뉴를 선택하거나 명령어를 입력하세요.</p>
+  </section>
+  <div class="layout">
+    <aside class="panel">
+      <div class="panel-head">[ MAIN MENU ]</div>
+      <nav class="menu" id="menu">
+        <button class="active" data-key="assistant"><span class="num">01</span><span><strong>AI 비서</strong><small>일상 질문 · 문서 · 정리</small></span></button>
+        <button data-key="search"><span class="num">02</span><span><strong>AI 정보검색</strong><small>조사 · 비교 · 출처 정리</small></span></button>
+        <button data-key="create"><span class="num">03</span><span><strong>AI 창작실</strong><small>글쓰기 · 콘텐츠 기획</small></span></button>
+        <button data-key="dev"><span class="num">04</span><span><strong>AI 개발실</strong><small>코딩 · 메이커 · 로봇</small></span></button>
+        <button data-key="archive"><span class="num">05</span><span><strong>나의 자료실</strong><small>저장한 작업 · 지식 관리</small></span></button>
+        <button data-key="club"><span class="num">06</span><span><strong>AI 동호회</strong><small>관심사별 에이전트 커뮤니티</small></span></button>
+      </nav>
+      <div class="hint">TIP) 번호 또는 명령어로 이동할 수 있습니다.<br>/ASK 질문 · /SEARCH 주제 · /WRITE 주제<br>/MAKE 작업 · /HELP 도움말</div>
+    </aside>
+    <main class="panel main">
+      <div class="panel-head" id="sectionTitle">[ 01 · AI 비서 ]</div>
+      <div class="welcome" id="welcome"><b>환영합니다.</b><br>무엇을 도와드릴까요? 아래 입력창에 자연어로 질문하거나 명령어를 입력하세요.</div>
+      <div class="quick" id="quick">
+        <button data-fill="오늘 할 일을 우선순위별로 정리해줘">오늘 할 일 정리</button>
+        <button data-fill="이 글을 읽기 쉽게 다듬어줘">글 다듬기</button>
+        <button data-fill="새로운 프로젝트 아이디어를 제안해줘">아이디어 발상</button>
+      </div>
+      <div class="output" id="output"><span class="line-system">HI-TEL AI SERVICE READY...</span>
+<span class="line-system">접속이 완료되었습니다. AI 비서를 이용할 수 있습니다.</span>
+<span class="line-system">────────────────────────────────────────</span>
+<span class="line-ai">안녕하세요. 저는 AI 하이텔 안내 에이전트입니다.</span>
+원하시는 일을 말씀해 주세요.
+
+<span class="line-system">예: "인공지능 시대의 교육에 대해 자료를 조사해줘"</span></div>
+      <div class="toast" id="toast">현재 데모 모드입니다. 실제 AI 응답을 연결하려면 서버 API 설정이 필요합니다.</div>
+      <form class="prompt" id="promptForm">
+        <label for="command">COMMAND :</label>
+        <input id="command" autocomplete="off" placeholder="질문 또는 /HELP 입력..." />
+        <button type="submit">접속</button>
+      </form>
+    </main>
+  </div>
+  <footer class="footer"><span>© AI HiTEL · RETRO INTERFACE / MODERN INTELLIGENCE</span><span>TERMINAL 001 · SESSION ACTIVE</span></footer>
+</div>
+<script>
+const sections={
+ assistant:{title:"[ 01 · AI 비서 ]",welcome:"<b>환영합니다.</b><br>무엇을 도와드릴까요? 일상적인 질문부터 문서 정리까지 자연어로 요청하세요.",quick:["오늘 할 일을 우선순위별로 정리해줘","이 글을 읽기 쉽게 다듬어줘","새로운 프로젝트 아이디어를 제안해줘"]},
+ search:{title:"[ 02 · AI 정보검색 ]",welcome:"<b>정보검색실에 접속했습니다.</b><br>궁금한 주제를 입력하면 조사 계획, 핵심 쟁점, 출처 정리 형태로 결과를 제공하도록 설계합니다.",quick:["생성형 AI의 최근 동향을 조사해줘","두 기술의 장단점을 비교해줘","이 주제의 핵심 쟁점을 정리해줘"]},
+ create:{title:"[ 03 · AI 창작실 ]",welcome:"<b>창작실에 접속했습니다.</b><br>에세이, 블로그, 유튜브 대본 등 만들고 싶은 콘텐츠를 설명하세요.",quick:["브런치 글의 목차를 만들어줘","유튜브 영상 대본을 작성해줘","글의 제목을 10개 제안해줘"]},
+ dev:{title:"[ 04 · AI 개발실 ]",welcome:"<b>개발실에 접속했습니다.</b><br>프로그램, 웹서비스, 아두이노, 라즈베리파이, 로봇 설계 등을 도와드립니다.",quick:["라즈베리파이 프로젝트 구조를 설계해줘","아두이노 센서 코드를 작성해줘","웹서비스 MVP 구조를 제안해줘"]},
+ archive:{title:"[ 05 · 나의 자료실 ]",welcome:"<b>나의 자료실입니다.</b><br>이 초기 데모에서는 저장 기능이 연결되지 않았습니다. 정식 버전에서는 파일, 대화, 결과물을 검색하고 이어서 작업할 수 있습니다.",quick:["자료실 기능 설계 보기","개인 지식관리 구조 제안해줘","이전 작업을 이어가는 기능 설계해줘"]},
+ club:{title:"[ 06 · AI 동호회 ]",welcome:"<b>AI 동호회에 오신 것을 환영합니다.</b><br>관심사별 전문 에이전트와 사용자 커뮤니티를 연결하는 공간입니다.",quick:["인문학 동호회 에이전트 구성해줘","메이커 동호회 서비스를 기획해줘","나만의 에이전트를 만드는 방법"]}}
+const output=document.getElementById("output"), input=document.getElementById("command"), toast=document.getElementById("toast");
+let current="assistant";
+function addLine(cls,text){const s=document.createElement("span");s.className=cls;s.textContent=text+"\n";output.appendChild(s);output.scrollTop=output.scrollHeight}
+function selectSection(key){if(!sections[key])return;current=key;document.querySelectorAll("#menu button").forEach(b=>b.classList.toggle("active",b.dataset.key===key));document.getElementById("sectionTitle").textContent=sections[key].title;document.getElementById("welcome").innerHTML=sections[key].welcome;const q=document.getElementById("quick");q.innerHTML="";sections[key].quick.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.dataset.fill=t;q.appendChild(b)});addLine("line-system","\n"+sections[key].title+" 서비스로 이동했습니다.");}
+document.getElementById("menu").addEventListener("click",e=>{const b=e.target.closest("button[data-key]");if(b)selectSection(b.dataset.key)});
+document.getElementById("quick").addEventListener("click",e=>{const b=e.target.closest("button[data-fill]");if(b){input.value=b.dataset.fill;input.focus()}});
+function submitCommand(raw){const text=raw.trim();if(!text)return;addLine("line-user","YOU> "+text);input.value="";
+const cmd=text.toUpperCase();
+if(cmd==="/HELP"||cmd==="HELP"){addLine("line-ai","사용 가능한 명령어: /ASK 질문, /SEARCH 주제, /WRITE 주제, /MAKE 작업, /HELP");return}
+if(/^(01|1)$/.test(text)){selectSection("assistant");return}if(/^(02|2)$/.test(text)){selectSection("search");return}if(/^(03|3)$/.test(text)){selectSection("create");return}if(/^(04|4)$/.test(text)){selectSection("dev");return}if(/^(05|5)$/.test(text)){selectSection("archive");return}if(/^(06|6)$/.test(text)){selectSection("club");return}
+let mode=current;
+if(cmd.startsWith("/SEARCH"))mode="search";else if(cmd.startsWith("/WRITE"))mode="create";else if(cmd.startsWith("/MAKE"))mode="dev";else if(cmd.startsWith("/ASK"))mode="assistant";
+if(cmd.startsWith("/")){selectSection(mode);const payload=text.replace(/^\/\w+\s*/,"");if(!payload){addLine("line-ai","요청할 내용을 입력해 주세요.");return}}
+addLine("line-system","[ DEMO ] 요청을 접수했습니다. 실제 AI 모델과 연결되지 않은 프로토타입입니다.");
+addLine("line-ai","정식 서비스에서는 '"+sections[mode].title+"' 에이전트가 요청을 분석하고, 필요한 도구를 선택한 뒤 결과와 참고자료를 제공합니다.\n\n현재는 화면 흐름과 메뉴 이동을 확인하는 데모입니다. 백엔드 API를 연결하면 실제 AI 응답으로 확장할 수 있습니다.");
+}
+document.getElementById("promptForm").addEventListener("submit",e=>{e.preventDefault();submitCommand(input.value)});
+input.addEventListener("keydown",e=>{if(e.key==="Escape")input.value=""});
+</script>
+</body>
+</html>

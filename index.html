@@ -780,7 +780,15 @@ body {
 
             </div>
 
+            <!-- ★ AI Hitel ★ -->
 
+            <div class="menu-item"
+                 data-menu="AI-HITEL">
+
+                6. AI HiTEL
+
+            </div>
+            
         </div>
 
 
@@ -1217,8 +1225,20 @@ function openService(name) {
         return;
 
     }
+    
+    /* -----------------------------------------
+       AI-HITEL
+       별도의 HTML 파일로 이동
+    ----------------------------------------- */
 
-
+    if (
+        name === "AI-HITEL"
+    ) {
+        window.location.href = "ai_hitel_prototype.html";
+        return;
+    }
+    
+    
 
     /* -----------------------------------------
        일반 메뉴
