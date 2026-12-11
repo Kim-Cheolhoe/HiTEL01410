@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI HiTEL — 지능에 접속하다</title>
+<title>AI NURITEL — 지능에 접속하다</title>
 <style>
-:root{--bg:#07110c;--panel:#0b1b12;--line:#245b39;--green:#8df5ad;--muted:#69ae7d;--bright:#c1ffd0;--amber:#e8d38a}
+:root{--bg:#07110c;--line:#245b39;--green:#8df5ad;--muted:#69ae7d;--bright:#c1ffd0;--amber:#e8d38a}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#10291a 0,#07110c 55%);color:var(--green);font-family:"Courier New",monospace;min-height:100vh}
 button,input{font:inherit}
@@ -14,6 +14,7 @@ button,input{font:inherit}
 .brand{font-size:clamp(24px,4vw,38px);font-weight:bold;letter-spacing:2px;color:var(--bright);text-shadow:0 0 12px #48d878}
 .brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:normal;margin-top:4px}
 .status{font-size:12px;text-align:right;line-height:1.8}.dot{display:inline-block;width:8px;height:8px;background:#64ed91;border-radius:50%;margin-right:7px;box-shadow:0 0 9px #64ed91}
+.dot.off{background:var(--amber);box-shadow:0 0 9px var(--amber)}
 .hero{text-align:center;padding:34px 10px 24px}.hero h1{font-size:clamp(20px,4vw,30px);margin:0 0 10px;color:var(--bright)}.hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
 .layout{display:grid;grid-template-columns:300px 1fr;gap:16px}
 .panel{border:1px solid var(--line);background:rgba(8,24,14,.94);box-shadow:0 8px 30px #0005}
@@ -24,8 +25,7 @@ button,input{font:inherit}
 .num{color:var(--amber);min-width:24px}.menu strong{display:block;font-size:14px}.menu small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 .hint{padding:12px 14px;border-top:1px dashed var(--line);color:var(--muted);font-size:11px;line-height:1.7}
 .main{display:flex;flex-direction:column;min-height:510px}
-.welcome{padding:18px 18px 10px;color:var(--muted);font-size:12px;line-height:1.8}
-.welcome b{color:var(--bright)}
+.welcome{padding:18px 18px 10px;color:var(--muted);font-size:12px;line-height:1.8}.welcome b{color:var(--bright)}
 .quick{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 14px}
 .quick button{border:1px solid var(--line);background:#0d2416;color:var(--green);padding:7px 10px;font-size:11px;cursor:pointer}
 .quick button:hover{border-color:var(--green);color:var(--bright)}
@@ -39,14 +39,14 @@ button,input{font:inherit}
 .footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#4f8d62;font-size:10px;padding:14px 2px}
 .toast{color:var(--amber);font-size:11px;padding:0 18px 14px;min-height:18px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.menu{display:grid;grid-template-columns:1fr 1fr}.main{min-height:440px}.output{min-height:220px}.status{font-size:10px}}
-@media(max-width:430px){.shell{padding:12px 10px 28px}.menu{grid-template-columns:1fr}.prompt{flex-wrap:wrap}.prompt label{width:100%;padding-bottom:0}.prompt button{padding:12px}.top{padding:12px}.hero{padding:26px 6px 18px}}
+@media(max-width:430px){.shell{padding:12px 10px 28px}.menu{grid-template-columns:1fr}.prompt{flex-wrap:wrap}.prompt label{width:100%;padding-bottom:0}.prompt button{padding:12px}.top{padding:12px}}
 </style>
 </head>
 <body>
 <div class="shell">
   <header class="top">
-    <div class="brand">AI HiTEL<small>HUMAN · INFORMATION · INTELLIGENCE NETWORK</small></div>
-    <div class="status"><span class="dot"></span>NETWORK ONLINE<br>GUEST SESSION · WEB</div>
+    <div class="brand">AI NURITEL<small>HUMAN · INFORMATION · INTELLIGENCE NETWORK</small></div>
+    <div class="status"><span class="dot" id="dot"></span><span id="net">NETWORK ONLINE</span><br>GUEST SESSION · WEB</div>
   </header>
   <section class="hero">
     <h1>지능에 접속하다.</h1>
@@ -57,30 +57,26 @@ button,input{font:inherit}
       <div class="panel-head">[ MAIN MENU ]</div>
       <nav class="menu" id="menu">
         <button class="active" data-key="assistant"><span class="num">01</span><span><strong>AI 비서</strong><small>일상 질문 · 문서 · 정리</small></span></button>
-        <button data-key="search"><span class="num">02</span><span><strong>AI 정보검색</strong><small>조사 · 비교 · 출처 정리</small></span></button>
+        <button data-key="search"><span class="num">02</span><span><strong>AI 정보검색</strong><small>웹 검색 · 비교 · 출처 정리</small></span></button>
         <button data-key="create"><span class="num">03</span><span><strong>AI 창작실</strong><small>글쓰기 · 콘텐츠 기획</small></span></button>
         <button data-key="dev"><span class="num">04</span><span><strong>AI 개발실</strong><small>코딩 · 메이커 · 로봇</small></span></button>
-        <button data-key="archive"><span class="num">05</span><span><strong>나의 자료실</strong><small>저장한 작업 · 지식 관리</small></span></button>
-        <button data-key="club"><span class="num">06</span><span><strong>AI 동호회</strong><small>관심사별 에이전트 커뮤니티</small></span></button>
+        <button data-key="archive"><span class="num">05</span><span><strong>나의 자료실</strong><small>저장한 답변 보기 · 삭제</small></span></button>
+        <button data-key="club"><span class="num">06</span><span><strong>AI 동호회</strong><small>관심사별 전문 에이전트</small></span></button>
+        <button data-key="hitel"><span class="num">07</span><span><strong>하이텔 소개</strong><small>PC통신 하이텔 이야기</small></span></button>
       </nav>
-      <div class="hint">TIP) 번호 또는 명령어로 이동할 수 있습니다.<br>/ASK 질문 · /SEARCH 주제 · /WRITE 주제<br>/MAKE 작업 · /HELP 도움말</div>
+      <div class="hint">TIP) 번호 또는 명령어로 이동할 수 있습니다.<br>/ASK · /SEARCH · /WRITE · /MAKE 질문<br>/SAVE 마지막 답변 저장 · /NEW 대화 초기화<br>/KEY API키 · /HELP 도움말</div>
     </aside>
     <main class="panel main">
       <div class="panel-head" id="sectionTitle">[ 01 · AI 비서 ]</div>
-      <div class="welcome" id="welcome"><b>환영합니다.</b><br>무엇을 도와드릴까요? 아래 입력창에 자연어로 질문하거나 명령어를 입력하세요.</div>
-      <div class="quick" id="quick">
-        <button data-fill="오늘 할 일을 우선순위별로 정리해줘">오늘 할 일 정리</button>
-        <button data-fill="이 글을 읽기 쉽게 다듬어줘">글 다듬기</button>
-        <button data-fill="새로운 프로젝트 아이디어를 제안해줘">아이디어 발상</button>
-      </div>
-      <div class="output" id="output"><span class="line-system">HI-TEL AI SERVICE READY...</span>
-<span class="line-system">접속이 완료되었습니다. AI 비서를 이용할 수 있습니다.</span>
+      <div class="welcome" id="welcome"></div>
+      <div class="quick" id="quick"></div>
+      <div class="output" id="output" aria-live="polite"><span class="line-system">NURITEL AI SERVICE READY...</span>
+<span class="line-system">접속이 완료되었습니다.</span>
 <span class="line-system">────────────────────────────────────────</span>
-<span class="line-ai">안녕하세요. 저는 AI 하이텔 안내 에이전트입니다.</span>
+<span class="line-ai">안녕하세요. 저는 AI 누리텔 안내 에이전트입니다.</span>
 원하시는 일을 말씀해 주세요.
-
-<span class="line-system">예: "인공지능 시대의 교육에 대해 자료를 조사해줘"</span></div>
-      <div class="toast" id="toast">현재 데모 모드입니다. 실제 AI 응답을 연결하려면 서버 API 설정이 필요합니다.</div>
+</div>
+      <div class="toast" id="toast"></div>
       <form class="prompt" id="promptForm">
         <label for="command">COMMAND :</label>
         <input id="command" autocomplete="off" placeholder="질문 또는 /HELP 입력..." />
@@ -88,34 +84,74 @@ button,input{font:inherit}
       </form>
     </main>
   </div>
-  <footer class="footer"><span>© AI HiTEL · RETRO INTERFACE / MODERN INTELLIGENCE</span><span>TERMINAL 001 · SESSION ACTIVE</span></footer>
+  <footer class="footer"><span>© AI NURITEL · RETRO INTERFACE / MODERN INTELLIGENCE</span><span>TERMINAL 001 · SESSION ACTIVE</span></footer>
 </div>
 <script>
+const MODEL="claude-sonnet-5-5";
+const BASE="당신은 1990년대 PC통신 'AI 누리텔'의 안내 에이전트입니다. 한국어로, 마크다운 기호(#, **, 표) 없이 터미널에 어울리는 평문으로 답하세요. 목록은 '-'나 숫자만 씁니다.";
+const clubs={"인문학":"철학·역사·문학을 깊이 아는 인문학 동호회 시삽","메이커":"아두이노·3D프린팅·전자공작에 밝은 메이커 동호회 시삽","과학":"최신 과학을 쉽게 풀어주는 과학 동호회 시삽","영화":"고전부터 최신작까지 두루 아는 영화 동호회 시삽"};
+let club="인문학";
 const sections={
- assistant:{title:"[ 01 · AI 비서 ]",welcome:"<b>환영합니다.</b><br>무엇을 도와드릴까요? 일상적인 질문부터 문서 정리까지 자연어로 요청하세요.",quick:["오늘 할 일을 우선순위별로 정리해줘","이 글을 읽기 쉽게 다듬어줘","새로운 프로젝트 아이디어를 제안해줘"]},
- search:{title:"[ 02 · AI 정보검색 ]",welcome:"<b>정보검색실에 접속했습니다.</b><br>궁금한 주제를 입력하면 조사 계획, 핵심 쟁점, 출처 정리 형태로 결과를 제공하도록 설계합니다.",quick:["생성형 AI의 최근 동향을 조사해줘","두 기술의 장단점을 비교해줘","이 주제의 핵심 쟁점을 정리해줘"]},
- create:{title:"[ 03 · AI 창작실 ]",welcome:"<b>창작실에 접속했습니다.</b><br>에세이, 블로그, 유튜브 대본 등 만들고 싶은 콘텐츠를 설명하세요.",quick:["브런치 글의 목차를 만들어줘","유튜브 영상 대본을 작성해줘","글의 제목을 10개 제안해줘"]},
- dev:{title:"[ 04 · AI 개발실 ]",welcome:"<b>개발실에 접속했습니다.</b><br>프로그램, 웹서비스, 아두이노, 라즈베리파이, 로봇 설계 등을 도와드립니다.",quick:["라즈베리파이 프로젝트 구조를 설계해줘","아두이노 센서 코드를 작성해줘","웹서비스 MVP 구조를 제안해줘"]},
- archive:{title:"[ 05 · 나의 자료실 ]",welcome:"<b>나의 자료실입니다.</b><br>이 초기 데모에서는 저장 기능이 연결되지 않았습니다. 정식 버전에서는 파일, 대화, 결과물을 검색하고 이어서 작업할 수 있습니다.",quick:["자료실 기능 설계 보기","개인 지식관리 구조 제안해줘","이전 작업을 이어가는 기능 설계해줘"]},
- club:{title:"[ 06 · AI 동호회 ]",welcome:"<b>AI 동호회에 오신 것을 환영합니다.</b><br>관심사별 전문 에이전트와 사용자 커뮤니티를 연결하는 공간입니다.",quick:["인문학 동호회 에이전트 구성해줘","메이커 동호회 서비스를 기획해줘","나만의 에이전트를 만드는 방법"]}}
-const output=document.getElementById("output"), input=document.getElementById("command"), toast=document.getElementById("toast");
-let current="assistant";
-function addLine(cls,text){const s=document.createElement("span");s.className=cls;s.textContent=text+"\n";output.appendChild(s);output.scrollTop=output.scrollHeight}
-function selectSection(key){if(!sections[key])return;current=key;document.querySelectorAll("#menu button").forEach(b=>b.classList.toggle("active",b.dataset.key===key));document.getElementById("sectionTitle").textContent=sections[key].title;document.getElementById("welcome").innerHTML=sections[key].welcome;const q=document.getElementById("quick");q.innerHTML="";sections[key].quick.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.dataset.fill=t;q.appendChild(b)});addLine("line-system","\n"+sections[key].title+" 서비스로 이동했습니다.");}
-document.getElementById("menu").addEventListener("click",e=>{const b=e.target.closest("button[data-key]");if(b)selectSection(b.dataset.key)});
-document.getElementById("quick").addEventListener("click",e=>{const b=e.target.closest("button[data-fill]");if(b){input.value=b.dataset.fill;input.focus()}});
-function submitCommand(raw){const text=raw.trim();if(!text)return;addLine("line-user","YOU> "+text);input.value="";
-const cmd=text.toUpperCase();
-if(cmd==="/HELP"||cmd==="HELP"){addLine("line-ai","사용 가능한 명령어: /ASK 질문, /SEARCH 주제, /WRITE 주제, /MAKE 작업, /HELP");return}
-if(/^(01|1)$/.test(text)){selectSection("assistant");return}if(/^(02|2)$/.test(text)){selectSection("search");return}if(/^(03|3)$/.test(text)){selectSection("create");return}if(/^(04|4)$/.test(text)){selectSection("dev");return}if(/^(05|5)$/.test(text)){selectSection("archive");return}if(/^(06|6)$/.test(text)){selectSection("club");return}
-let mode=current;
-if(cmd.startsWith("/SEARCH"))mode="search";else if(cmd.startsWith("/WRITE"))mode="create";else if(cmd.startsWith("/MAKE"))mode="dev";else if(cmd.startsWith("/ASK"))mode="assistant";
-if(cmd.startsWith("/")){selectSection(mode);const payload=text.replace(/^\/\w+\s*/,"");if(!payload){addLine("line-ai","요청할 내용을 입력해 주세요.");return}}
-addLine("line-system","[ DEMO ] 요청을 접수했습니다. 실제 AI 모델과 연결되지 않은 프로토타입입니다.");
-addLine("line-ai","정식 서비스에서는 '"+sections[mode].title+"' 에이전트가 요청을 분석하고, 필요한 도구를 선택한 뒤 결과와 참고자료를 제공합니다.\n\n현재는 화면 흐름과 메뉴 이동을 확인하는 데모입니다. 백엔드 API를 연결하면 실제 AI 응답으로 확장할 수 있습니다.");
-}
-document.getElementById("promptForm").addEventListener("submit",e=>{e.preventDefault();submitCommand(input.value)});
+ assistant:{title:"[ 01 · AI 비서 ]",welcome:"<b>환영합니다.</b><br>일상적인 질문부터 할 일 정리, 문서 다듬기까지 자연어로 요청하세요.",sys:"역할: 개인 비서. 요청을 실용적으로 정리하고, 할 일은 우선순위로 나눕니다.",quick:["오늘 할 일을 우선순위별로 정리해줘","이 글을 읽기 쉽게 다듬어줘: ","새로운 프로젝트 아이디어를 제안해줘"]},
+ search:{title:"[ 02 · AI 정보검색 ]",welcome:"<b>정보검색실에 접속했습니다.</b><br>웹을 실제로 검색해 핵심 쟁점과 출처(URL)를 정리해 드립니다.",sys:"역할: 조사원. 웹 검색으로 최신 정보를 확인하고, 핵심 요약 → 쟁점 → 출처 URL 목록 순으로 답합니다.",web:true,quick:["생성형 AI의 최근 동향을 조사해줘","전기차와 수소차의 장단점을 비교해줘","오늘의 주요 IT 뉴스를 정리해줘"]},
+ create:{title:"[ 03 · AI 창작실 ]",welcome:"<b>창작실에 접속했습니다.</b><br>에세이, 블로그, 유튜브 대본 등 만들고 싶은 콘텐츠를 설명하세요.",sys:"역할: 작가 겸 편집자. 개성 있는 문장으로 초안을 쓰고, 기획이면 목차와 핵심 메시지를 제시합니다.",quick:["브런치 글의 목차를 만들어줘: ","3분 유튜브 영상 대본을 작성해줘: ","글 제목을 10개 제안해줘: "]},
+ dev:{title:"[ 04 · AI 개발실 ]",welcome:"<b>개발실에 접속했습니다.</b><br>프로그램, 웹서비스, 아두이노, 라즈베리파이, 로봇 설계를 도와드립니다.",sys:"역할: 시니어 개발자 겸 메이커. 동작하는 코드와 배선·구조 설명을 간결히 제공합니다. 코드는 그대로 복사해 쓸 수 있게 씁니다.",quick:["라즈베리파이 날씨 표시기 구조를 설계해줘","아두이노 온습도 센서 코드를 작성해줘","웹서비스 MVP 구조를 제안해줘"]},
+ archive:{title:"[ 05 · 나의 자료실 ]",welcome:"<b>나의 자료실입니다.</b><br>다른 메뉴에서 /SAVE 로 저장한 답변이 이 브라우저에 보관됩니다. 번호를 입력하면 열리고, /DEL 번호 로 삭제합니다.",quick:["/LIST","/DEL ALL"]},
+ club:{title:"[ 06 · AI 동호회 ]",welcome:"<b>AI 동호회에 오신 것을 환영합니다.</b><br>동호회를 고르면 그 분야 시삽 에이전트와 대화합니다. 현재: <span id='cn'></span>",quick:Object.keys(clubs).map(k=>"/JOIN "+k)}};
+const $=id=>document.getElementById(id),output=$("output"),input=$("command"),toast=$("toast");
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let current="assistant",hist={},lastAnswer=null,busy=false;
+function addLine(cls,text){const s=document.createElement("span");s.className=cls;s.textContent=text+"\n";output.appendChild(s);output.scrollTop=output.scrollHeight;return s}
+function keyStatus(){const k=store.get("nuri_key","");$("dot").classList.toggle("off",!k);$("net").textContent=k?"AI ONLINE":"DEMO MODE";toast.textContent=k?"":"데모 모드입니다. /KEY sk-ant-... 로 Anthropic API 키를 입력하면 실제 AI가 응답합니다."}
+function selectSection(key,quiet){if(!sections[key])return;current=key;const S=sections[key];
+ document.querySelectorAll("#menu button").forEach(b=>b.classList.toggle("active",b.dataset.key===key));
+ $("sectionTitle").textContent=S.title;$("welcome").innerHTML=S.welcome;if($("cn"))$("cn").textContent=club+" 동호회";
+ const q=$("quick");q.innerHTML="";S.quick.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t.replace(/: $/,"");b.dataset.fill=t;q.appendChild(b)});
+ if(!quiet)addLine("line-system","\n"+S.title+" 서비스로 이동했습니다.");if(key==="archive")listArchive()}
+function listArchive(){const a=store.get("nuri_archive",[]);if(!a.length){addLine("line-ai","저장된 자료가 없습니다. 답변을 받은 뒤 /SAVE 를 입력하세요.");return}
+ addLine("line-ai","자료 목록 ("+a.length+"건)");a.forEach((x,i)=>addLine("line-system",(i+1)+". ["+x.sec+"] "+x.q.slice(0,40)+" · "+x.date))}
+async function ask(mode,text){
+ const key=store.get("nuri_key","");const S=sections[mode];
+ if(!key){addLine("line-system","[ DEMO ] 요청을 접수했습니다.");addLine("line-ai","'"+S.title+"' 에이전트가 응답하려면 API 키가 필요합니다. /KEY sk-ant-... 를 입력하세요.");return}
+ const sys=BASE+" "+(mode==="club"?"역할: "+clubs[club]+". 동호회 회원과 대화하듯 친근하게, 전문 지식을 나눕니다.":S.sys);
+ const hk=mode==="club"?"club:"+club:mode;const msgs=(hist[hk]=hist[hk]||[]);msgs.push({role:"user",content:text});
+ const wait=addLine("line-system","수신 중");const tick=setInterval(()=>wait.textContent=wait.textContent.trim()+".\n",400);busy=true;
+ try{const body={model:MODEL,max_tokens:2000,system:sys,messages:msgs.slice(-12)};
+  if(S.web)body.tools=[{type:"web_search_20250305",name:"web_search",max_uses:5}];
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
+  const ans=d.content.filter(c=>c.type==="text").map(c=>c.text).join("").trim()||"(빈 응답)";
+  msgs.push({role:"assistant",content:ans});wait.remove();addLine("line-ai",ans);lastAnswer={sec:S.title.replace(/[\[\]]/g,"").trim(),q:text,a:ans};
+  toast.textContent="/SAVE 를 입력하면 이 답변을 자료실에 저장합니다."}
+ catch(e){msgs.pop();wait.remove();addLine("line-user","[ 오류 ] "+e.message+" — 키나 네트워크를 확인하세요.")}
+ finally{clearInterval(tick);busy=false}}
+function submitCommand(raw){const text=raw.trim();if(!text||busy)return;input.value="";
+ const cmd=text.toUpperCase();addLine("line-user","YOU> "+(cmd.startsWith("/KEY")?"/KEY ********":text));
+ if(cmd==="/HELP"||cmd==="HELP"){addLine("line-ai","명령어\n- 1~7 : 메뉴 이동 (7은 하이텔 소개)\n- /ASK /SEARCH /WRITE /MAKE 질문 : 해당 메뉴로 질문\n- /SAVE : 마지막 답변을 자료실에 저장\n- /LIST · 번호 · /DEL 번호 · /DEL ALL : 자료실 관리\n- /JOIN 이름 : 동호회 가입 ("+Object.keys(clubs).join(", ")+")\n- /NEW : 현재 대화 초기화\n- /KEY 키 · /KEY OFF : API 키 설정·삭제\n- /EXIT : 접속 종료");return}
+ if(cmd.startsWith("/KEY")){const k=text.slice(4).trim();if(!k||k.toUpperCase()==="OFF"){store.set("nuri_key","");addLine("line-ai","API 키를 삭제했습니다.")}else{store.set("nuri_key",k);addLine("line-ai","API 키를 이 브라우저에 저장했습니다. 이제 실제 AI가 응답합니다.")}keyStatus();return}
+ if(cmd==="/EXIT"){addLine("line-system","접속을 종료합니다. NO CARRIER");setTimeout(()=>location.href="pc-dialup.html",1200);return}
+ if(cmd==="/NEW"){hist={};addLine("line-ai","대화 기록을 초기화했습니다.");return}
+ if(cmd==="/SAVE"){if(!lastAnswer){addLine("line-ai","저장할 답변이 없습니다.");return}const a=store.get("nuri_archive",[]);a.unshift({...lastAnswer,date:new Date().toLocaleString("ko-KR")});store.set("nuri_archive",a.slice(0,50));addLine("line-ai","자료실에 저장했습니다. (5번 메뉴)");return}
+ if(cmd.startsWith("/JOIN")){const n=text.slice(5).trim();if(!clubs[n]){addLine("line-ai","가입 가능한 동호회: "+Object.keys(clubs).join(", "));return}club=n;selectSection("club",true);addLine("line-ai",n+" 동호회에 가입했습니다. 시삽 에이전트에게 말을 걸어 보세요.");return}
+ if(current==="archive"||cmd==="/LIST"||cmd.startsWith("/DEL")){const a=store.get("nuri_archive",[]);
+  if(cmd==="/LIST"){if(current!=="archive")selectSection("archive");else listArchive();return}
+  if(cmd==="/DEL ALL"){store.set("nuri_archive",[]);addLine("line-ai","자료실을 비웠습니다.");return}
+  if(cmd.startsWith("/DEL")){const i=parseInt(text.slice(4))-1;if(a[i]){a.splice(i,1);store.set("nuri_archive",a);addLine("line-ai",(i+1)+"번 자료를 삭제했습니다.");listArchive()}else addLine("line-ai","해당 번호의 자료가 없습니다.");return}
+  if(current==="archive"&&/^\d+$/.test(text)){const x=a[parseInt(text)-1];if(x){addLine("line-system","────── "+x.sec+" · "+x.date);addLine("line-user","Q> "+x.q);addLine("line-ai",x.a)}else addLine("line-ai","해당 번호의 자료가 없습니다.");return}}
+ if(/^0?7$/.test(text)){openHitel();return}
+ if(/^0?[1-6]$/.test(text)){selectSection(Object.keys(sections)[parseInt(text)-1]);return}
+ let mode=current;const map={"/ASK":"assistant","/SEARCH":"search","/WRITE":"create","/MAKE":"dev"};
+ for(const c in map)if(cmd.startsWith(c)){mode=map[c];if(mode!==current)selectSection(mode)}
+ const payload=cmd.startsWith("/")?text.replace(/^\/\w+\s*/,""):text;
+ if(!payload){addLine("line-ai","요청할 내용을 입력해 주세요.");return}
+ if(mode==="archive"){addLine("line-ai","자료실에서는 번호, /DEL 번호, /LIST 를 사용합니다.");return}
+ ask(mode,payload)}
+function openHitel(){addLine("line-system","\n[ 07 · 하이텔 소개 ] 로 이동합니다...");setTimeout(()=>location.href="hitel.html",800)}
+$("menu").addEventListener("click",e=>{const b=e.target.closest("button[data-key]");if(!b)return;if(b.dataset.key==="hitel")openHitel();else selectSection(b.dataset.key)});
+$("quick").addEventListener("click",e=>{const b=e.target.closest("button[data-fill]");if(!b)return;const t=b.dataset.fill;if(t.startsWith("/"))submitCommand(t);else{input.value=t;input.focus()}});
+$("promptForm").addEventListener("submit",e=>{e.preventDefault();submitCommand(input.value)});
 input.addEventListener("keydown",e=>{if(e.key==="Escape")input.value=""});
+selectSection("assistant",true);keyStatus();input.focus();
 </script>
 </body>
 </html>
